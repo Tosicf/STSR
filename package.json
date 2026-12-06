@@ -1,0 +1,9 @@
+{
+  "name": "stsr-lab8-signalr-client",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SignalR browser client bundled with the Lab 8 ASP.NET Core app",
+  "dependencies": {
+    "@microsoft/signalr": "8.0.7"
+  }
+}
