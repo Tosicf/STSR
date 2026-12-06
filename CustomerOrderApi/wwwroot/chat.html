@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Realtime — чат лабораторной № 8</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/lib/signalr.min.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Realtime, главная">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>realtime<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="transport-label"><span class="pulse-dot"></span>SignalR · WebSocket</span>
+        <span class="connection-pill" id="connectionState"><i></i><span>Не подключено</span></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <div>
+            <p class="eyebrow">ЛАБОРАТОРНАЯ РАБОТА № 8</p>
+            <h1>Пространство<br>для общения</h1>
+          </div>
+          <div class="live-icon" aria-hidden="true"><span>✳</span></div>
+        </div>
+
+        <section class="account-card" id="accountCard">
+          <div class="account-topline"><span class="section-label">ВАШ АККАУНТ</span><span class="lock-icon">⌑</span></div>
+          <form id="loginForm" autocomplete="on">
+            <label for="username">Имя пользователя</label>
+            <input id="username" name="username" autocomplete="username" placeholder="Например, student" required maxlength="40">
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
+            <button class="button button-primary full-width" type="submit"><span>Войти в чат</span><span aria-hidden="true">↗</span></button>
+            <p class="login-error" id="loginError" role="alert"></p>
+            <p class="demo-hint">Демо-доступ: <b>student</b> / Student123!</p>
+          </form>
+          <div id="signedIn" class="signed-in hidden">
+            <div class="avatar" id="avatar">S</div>
+            <div class="account-details"><strong id="currentUsername">student</strong><span id="currentRole">Пользователь</span></div>
+            <button class="icon-button logout-button" id="logoutButton" title="Выйти" aria-label="Выйти">↗</button>
+          </div>
+        </section>
+
+        <section class="channels-section">
+          <div class="section-heading"><span class="section-label">КАНАЛЫ</span><span class="channel-count">03</span></div>
+          <button class="channel active" data-mode="all"><span class="channel-icon public-icon">#</span><span>Общий чат</span><span class="channel-arrow">↗</span></button>
+          <button class="channel" data-mode="admin"><span class="channel-icon admin-icon">↗</span><span>Связаться с админом</span></button>
+          <button class="channel" data-mode="group"><span class="channel-icon room-icon">◈</span><span>Комнаты</span></button>
+          <div class="room-picker hidden" id="roomPicker">
+            <select id="roomName" aria-label="Выберите комнату">
+              <option value="General">General</option>
+              <option value="Support">Support</option>
+              <option value="Sales">Sales</option>
+            </select>
+            <button class="button button-small" id="joinRoom">Войти</button>
+            <button class="button button-small button-quiet hidden" id="leaveRoom">Покинуть</button>
+          </div>
+          <div class="private-recipient hidden" id="privateRecipient">
+            <span class="channel-icon dm-icon">@</span>
+            <input id="recipient" placeholder="Имя пользователя" maxlength="40" aria-label="Получатель сообщения">
+          </div>
+        </section>
+
+        <div class="sidebar-foot">
+          <span class="foot-mark">⌘</span>
+          <p>Сообщения передаются<br>в реальном времени</p>
+          <span class="online-light"></span>
+        </div>
+      </aside>
+
+      <section class="chat-panel" aria-label="Окно чата">
+        <div class="chat-header">
+          <div class="chat-title-wrap">
+            <div class="chat-channel-icon" id="chatIcon">#</div>
+            <div><p class="eyebrow" id="chatEyebrow">ОБЩЕНИЕ · ВСЕ УЧАСТНИКИ</p><h2 id="chatTitle">Общий чат</h2></div>
+          </div>
+          <div class="chat-header-meta"><span class="secure-label"><span>◈</span> Защищённое соединение</span><button class="icon-button more-button" aria-label="Информация о чате" title="SignalR поверх WebSocket">···</button></div>
+        </div>
+
+        <div class="welcome-banner" id="welcomeBanner">
+          <div class="welcome-decoration">✳</div>
+          <div><span class="welcome-kicker">ДОБРО ПОЖАЛОВАТЬ</span><p>Здесь сообщения появляются<br><strong>сразу, без обновления страницы.</strong></p></div>
+          <span class="welcome-badge">REALTIME</span>
+        </div>
+
+        <div class="message-area" id="messageArea" aria-live="polite" aria-label="Сообщения">
+          <div class="empty-state" id="emptyState"><div class="empty-symbol">✳</div><strong>Пока здесь тихо</strong><span>Начните разговор — отправьте первое сообщение.</span></div>
+        </div>
+
+        <div class="chat-footer">
+          <div class="typing-row"><span class="typing-indicator"><i></i><i></i><i></i></span><span>SignalR поддерживает постоянное двустороннее соединение</span></div>
+          <form class="composer" id="messageForm">
+            <input id="messageInput" autocomplete="off" maxlength="2000" placeholder="Напишите сообщение…" aria-label="Текст сообщения" disabled>
+            <span class="char-count" id="charCount">0 / 2000</span>
+            <button class="send-button" type="submit" aria-label="Отправить сообщение" disabled><span>Отправить</span><span class="send-icon">↗</span></button>
+          </form>
+          <p class="composer-note">Enter — отправить <span>·</span> Сообщения ограничены 2 000 символами</p>
+        </div>
+      </section>
+    </main>
+    <footer class="page-footer"><span>ASP.NET Core SignalR</span><span>Учебный проект · 2025</span><span>WebSocket + fallback-транспорт</span></footer>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</body>
+</html>
